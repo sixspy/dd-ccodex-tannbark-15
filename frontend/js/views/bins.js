@@ -38,6 +38,7 @@ const ViewBins = {
   <div>
     <div class="panel">
       <h3>成革库位</h3>
+      <p style="font-size:0.78rem;color:#8a9468">库位页只作收工核销；装车放行是否可放以检疫页与装车页为准。</p>
       <table class="data">
         <thead><tr><th>库位</th><th>巷道</th><th>层</th><th>容量</th><th>已用</th><th>批次</th><th>状态</th></tr></thead>
         <tbody>

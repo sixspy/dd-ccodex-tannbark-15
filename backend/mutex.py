@@ -3,13 +3,29 @@ from __future__ import annotations
 
 import sqlite3
 from datetime import datetime, timezone
+from typing import Callable
+
+_probe: Callable[[str, int, str], None] | None = None
 
 
 def _now() -> str:
     return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
 
 
-def acquire(conn: sqlite3.Connection, kind: str, ref_id: int, holder: str, ttl_sec: int = 900) -> None:
+def set_probe(probe: Callable[[str, int, str], None] | None) -> None:
+    """测试用探针：在持锁窗口内被调用，便于并发双请求复现争用。"""
+    global _probe
+    _probe = probe
+
+
+def acquire(
+    conn: sqlite3.Connection,
+    kind: str,
+    ref_id: int,
+    holder: str,
+    ttl_sec: int = 900,
+    probe_tag: str = "",
+) -> None:
     kind = kind.strip()
     conn.execute(
         """
@@ -27,8 +43,11 @@ def acquire(conn: sqlite3.Connection, kind: str, ref_id: int, holder: str, ttl_s
         (kind, ref_id),
     ).fetchone()
     if row and row["holder"] != holder:
+        conn.rollback()
         raise PermissionError(f"资源被 {row['holder']} 占用")
     conn.commit()
+    if _probe is not None:
+        _probe("locked", int(ref_id), probe_tag)
 
 
 def release(conn: sqlite3.Connection, kind: str, ref_id: int, holder: str) -> None:

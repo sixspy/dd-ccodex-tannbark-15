@@ -10,6 +10,9 @@ createApp({
     ViewGauge,
     ViewBins,
     ViewShip,
+    ViewQuarantine,
+    ViewLoading,
+    ViewOutbound,
     ViewStubs,
     ViewHandbook,
   },
@@ -28,8 +31,11 @@ createApp({
       { id: "gauge", name: "厚度检选", step: 5 },
       { id: "bins", name: "成革库位", step: 6 },
       { id: "ship", name: "裁样发运", step: 7 },
-      { id: "stubs", name: "外设空桩", step: 8 },
-      { id: "handbook", name: "工艺手册", step: 9 },
+      { id: "quarantine", name: "检疫扣留", step: 8 },
+      { id: "loading", name: "装车放行", step: 9 },
+      { id: "outbound", name: "出库", step: 10 },
+      { id: "stubs", name: "外设空桩", step: 11 },
+      { id: "handbook", name: "工艺手册", step: 12 },
     ];
 
     const canWrite = computed(() => user.value && user.value.role !== "只读");
@@ -114,6 +120,9 @@ createApp({
           <ViewGauge v-else-if="page==='gauge'" :can-write="canWrite" @msg="onMsg"/>
           <ViewBins v-else-if="page==='bins'" :can-write="canWrite" @msg="onMsg"/>
           <ViewShip v-else-if="page==='ship'" :can-write="canWrite" @msg="onMsg"/>
+          <ViewQuarantine v-else-if="page==='quarantine'" :can-write="canWrite" @msg="onMsg"/>
+          <ViewLoading v-else-if="page==='loading'" :can-write="canWrite" @msg="onMsg"/>
+          <ViewOutbound v-else-if="page==='outbound'" @msg="onMsg"/>
           <ViewStubs v-else-if="page==='stubs'" @msg="onMsg"/>
           <ViewHandbook v-else-if="page==='handbook'" @msg="onMsg"/>
         </div>

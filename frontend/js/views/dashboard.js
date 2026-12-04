@@ -37,6 +37,9 @@ const ViewDashboard = {
         <div class="stat-card"><div class="num">{{ stats.formal_batches || 0 }}</div><div class="lbl">正式结批</div></div>
         <div class="stat-card"><div class="num">{{ stats.passed_gauge || 0 }}</div><div class="lbl">合格检厚</div></div>
         <div class="stat-card"><div class="num">{{ stats.cut_orders || 0 }}</div><div class="lbl">发运单</div></div>
+        <div class="stat-card"><div class="num">{{ stats.quarantine_holds || 0 }}</div><div class="lbl">扣留票</div></div>
+        <div class="stat-card"><div class="num">{{ stats.open_holds || 0 }}</div><div class="lbl">未销号扣留</div></div>
+        <div class="stat-card"><div class="num">{{ stats.loading_releases || 0 }}</div><div class="lbl">正式装车</div></div>
       </div>
       <button class="btn" style="margin-top:12px" @click="reload">刷新</button>
     </div>

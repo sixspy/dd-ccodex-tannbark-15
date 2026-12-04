@@ -52,3 +52,9 @@ LIQUOR_MUST_SEAL_FOR_FORMAL = True
 
 # 厚度不合格禁止裁样发运扣面积
 GAUGE_MUST_PASS_FOR_CUT = True
+
+# 检疫扣留票未销号禁止装车放行（装车闸同步禁放）
+HOLD_MUST_CLEAR_FOR_LOADING = True
+
+# 装车放行唯一写路径：甲（同事务核验+正式写入），禁止乙影子装车匣双轨
+LOADING_WRITE_PATH = "甲"

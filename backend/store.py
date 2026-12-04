@@ -208,6 +208,33 @@ CREATE TABLE IF NOT EXISTS mutex_locks (
   UNIQUE(kind, ref_id)
 );
 
+CREATE TABLE IF NOT EXISTS quarantine_holds (
+  id INTEGER PRIMARY KEY,
+  hold_code TEXT NOT NULL UNIQUE,
+  lot_id INTEGER NOT NULL REFERENCES hide_lots(id),
+  reason TEXT NOT NULL DEFAULT '',
+  status TEXT NOT NULL DEFAULT '未销号',
+  placed_by TEXT NOT NULL,
+  placed_at TEXT NOT NULL,
+  released_by TEXT NOT NULL DEFAULT '',
+  released_at TEXT NOT NULL DEFAULT '',
+  release_memo TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS loading_releases (
+  id INTEGER PRIMARY KEY,
+  release_code TEXT NOT NULL UNIQUE,
+  bin_id INTEGER NOT NULL REFERENCES leather_bins(id),
+  lot_id INTEGER NOT NULL REFERENCES hide_lots(id),
+  qty_m2 REAL NOT NULL,
+  status TEXT NOT NULL DEFAULT '正式装车',
+  write_path TEXT NOT NULL DEFAULT '甲',
+  hold_check TEXT NOT NULL DEFAULT '',
+  operator TEXT NOT NULL,
+  created_at TEXT NOT NULL,
+  memo TEXT NOT NULL DEFAULT ''
+);
+
 CREATE TABLE IF NOT EXISTS audit_log (
   id INTEGER PRIMARY KEY,
   actor TEXT NOT NULL,
@@ -300,4 +327,11 @@ def stats(conn: sqlite3.Connection) -> dict[str, Any]:
         "passed_gauge": int(pass_g),
         "bins": cnt("leather_bins"),
         "cut_orders": cnt("cut_ship_orders"),
+        "quarantine_holds": cnt("quarantine_holds"),
+        "open_holds": int(
+            conn.execute(
+                "SELECT COUNT(*) FROM quarantine_holds WHERE status='未销号'"
+            ).fetchone()[0]
+        ),
+        "loading_releases": cnt("loading_releases"),
     }

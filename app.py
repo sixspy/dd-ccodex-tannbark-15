@@ -19,10 +19,12 @@ from backend import (
     hide_flow,
     identity,
     liquor_seal_flow,
+    loading_release_flow,
     mutex,
     ph_stub,
     pickle_flow,
     policy,
+    quarantine_hold_flow,
     store,
     tan_batch_flow,
 )
@@ -145,6 +147,23 @@ class CutOrderBody(BaseModel):
     ship_to: str = ""
 
 
+class HoldBody(BaseModel):
+    hold_code: str
+    lot_id: int
+    reason: str = ""
+
+
+class HoldReleaseBody(BaseModel):
+    memo: str = ""
+
+
+class LoadingReleaseBody(BaseModel):
+    release_code: str
+    bin_id: int
+    qty_m2: float
+    memo: str = ""
+
+
 @app.get("/api/health")
 def health():
     s = store.stats(conn())
@@ -163,6 +182,7 @@ def meta():
         "invariants": [
             "未封存鞣液配方禁止开正式鞣制结批",
             "未合格厚度检禁止裁样发运扣面积",
+            "检疫扣留未解禁装车放行",
         ],
         "stats": store.stats(conn()),
     }
@@ -487,6 +507,83 @@ def api_temp_stub(authorization: str | None = Header(None), x_token: str | None 
 def api_locks(authorization: str | None = Header(None), x_token: str | None = Header(None)):
     _user(authorization, x_token)
     return {"ok": True, "items": mutex.list_locks(conn())}
+
+
+@app.get("/api/quarantine/holds")
+def api_holds(
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+    status: str | None = None,
+):
+    _user(authorization, x_token)
+    return {"ok": True, "items": quarantine_hold_flow.list_holds(conn(), status)}
+
+
+@app.get("/api/quarantine/feed")
+def api_quarantine_feed(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": quarantine_hold_flow.quarantine_feed(conn())}
+
+
+@app.post("/api/quarantine/holds")
+def api_place_hold(
+    body: HoldBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    item = quarantine_hold_flow.place_hold(
+        conn(), user, hold_code=body.hold_code, lot_id=body.lot_id, reason=body.reason
+    )
+    return {"ok": True, "item": item}
+
+
+@app.post("/api/quarantine/holds/{hold_id}/release")
+def api_release_hold(
+    hold_id: int,
+    body: HoldReleaseBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    item = quarantine_hold_flow.release_hold(conn(), user, hold_id=hold_id, memo=body.memo)
+    return {"ok": True, "item": item}
+
+
+@app.get("/api/loading/feed")
+def api_loading_feed(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": loading_release_flow.page_feed(conn())}
+
+
+@app.get("/api/loading/releases")
+def api_loading_releases(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": loading_release_flow.list_releases(conn())}
+
+
+@app.post("/api/loading/releases")
+def api_loading_release(
+    body: LoadingReleaseBody,
+    authorization: str | None = Header(None),
+    x_token: str | None = Header(None),
+):
+    user = _user(authorization, x_token, write=True)
+    item = loading_release_flow.release(
+        conn(),
+        user,
+        release_code=body.release_code,
+        bin_id=body.bin_id,
+        qty_m2=body.qty_m2,
+        memo=body.memo,
+    )
+    return {"ok": True, "item": item}
+
+
+@app.get("/api/outbound")
+def api_outbound(authorization: str | None = Header(None), x_token: str | None = Header(None)):
+    _user(authorization, x_token)
+    return {"ok": True, "items": loading_release_flow.outbound_feed(conn())}
 
 
 @app.get("/api/handbook")

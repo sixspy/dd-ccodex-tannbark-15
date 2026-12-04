@@ -72,5 +72,17 @@ const BarkApi = (() => {
     stubsTemp: (vatCode) =>
       req("/api/stubs/bath-temp" + (vatCode ? `?vat_code=${encodeURIComponent(vatCode)}` : "")),
     handbook: () => req("/api/handbook"),
+    holds: (status) =>
+      req("/api/quarantine/holds" + (status ? `?status=${encodeURIComponent(status)}` : "")),
+    quarantineFeed: () => req("/api/quarantine/feed"),
+    placeHold: (body) => req("/api/quarantine/holds", { method: "POST", body: JSON.stringify(body) }),
+    releaseHold: (id, body) =>
+      req(`/api/quarantine/holds/${id}/release`, { method: "POST", body: JSON.stringify(body) }),
+    loadingFeed: () => req("/api/loading/feed"),
+    loadingReleases: () => req("/api/loading/releases"),
+    loadingRelease: (body) =>
+      req("/api/loading/releases", { method: "POST", body: JSON.stringify(body) }),
+    outbound: () => req("/api/outbound"),
+    locks: () => req("/api/mutex/locks"),
   };
 })();
